@@ -1,1 +1,64 @@
-let e;async function i(){const t=chrome.runtime.getURL("src/engine/offscreen.html");if(e)return e;e=(async()=>{(await chrome.runtime.getContexts({contextTypes:["OFFSCREEN_DOCUMENT"],documentUrls:[t]})).length||await chrome.offscreen.createDocument({url:t,reasons:["WORKERS"],justification:"Run the bundled Stockfish worker for board analysis."})})();try{await e}finally{e=null}}chrome.runtime.onMessage.addListener((t,n,r)=>{if(!(t?.type!=="mateit-open-engine"||!n.tab))return i().then(()=>r({ready:!0}),o=>r({error:o.message})),!0});
+
+let engineInitialization = null;
+
+async function initializeEngine() {
+    if (engineInitialization) {
+        return engineInitialization;
+    }
+
+    const documentUrl = chrome.runtime.getURL(
+        "src/engine/offscreen.html"
+    );
+
+    engineInitialization = (async () => {
+        try {
+            const existingContexts = await chrome.runtime.getContexts({
+                contextTypes: ["OFFSCREEN_DOCUMENT"],
+                documentUrls: [documentUrl]
+            });
+
+            if (existingContexts.length > 0) {
+                return;
+            }
+
+            await chrome.offscreen.createDocument({
+                url: documentUrl,
+                reasons: ["WORKERS"],
+                justification:
+                    "Run the bundled Stockfish worker for board analysis."
+            });
+        } catch (error) {
+            throw new Error(
+                `Failed to initialize chess engine: ${error.message}`
+            );
+        }
+    })();
+
+    try {
+        await engineInitialization;
+    } finally {
+        engineInitialization = null;
+    }
+}
+
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+    if (
+        message?.type !== "mateit-open-engine" ||
+        !sender.tab
+    ) {
+        return;
+    }
+
+    initializeEngine()
+        .then(() => {
+            sendResponse({ ready: true });
+        })
+        .catch((error) => {
+            sendResponse({
+                ready: false,
+                error: error.message
+            });
+        });
+
+    return true;
+});
