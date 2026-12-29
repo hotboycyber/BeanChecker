@@ -1,0 +1,53 @@
+{
+  "manifest_version": 3,
+  "name": "MateIt",
+  "description": "Analyze Chess.com positions with local Stockfish, move arrows, and evaluation in your browser.",
+  "version": "1.9.0",
+  "action": {
+    "default_title": "MateIt",
+    "default_popup": "src/popup/popup.html",
+    "default_icon": "assets/icon.png"
+  },
+  "icons": {
+    "128": "assets/icon.png"
+  },
+  "content_scripts": [
+    {
+      "js": [
+        "assets/main.js-11HvzR6K.js"
+      ],
+      "matches": [
+        "*://*.chess.com/*"
+      ],
+      "css": [
+        "assets/main-ZS3hHacQ.css"
+      ]
+    }
+  ],
+  "minimum_chrome_version": "116",
+  "permissions": [
+    "offscreen",
+    "storage"
+  ],
+  "host_permissions": [
+    "*://*.chess.com/*"
+  ],
+  "background": {
+    "service_worker": "service-worker-loader.js",
+    "type": "module"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  },
+  "web_accessible_resources": [
+    {
+      "matches": [
+        "*://*.chess.com/*"
+      ],
+      "resources": [
+        "assets/main.js-11HvzR6K.js"
+      ],
+      "use_dynamic_url": false
+    }
+  ]
+}
